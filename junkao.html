@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>军考军事科目成绩换算器 - 汇军考</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+        }
+        
+        body {
+            background-color: #ffe6e6; /* 浅红色背景 */
+            color: #333;
+            line-height: 1.6;
+            padding: 0 10px 40px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        /* 头部样式 - 优化后（无logo） */
+        .header {
+            background: linear-gradient(135deg, #8b0000 0%, #b30000 50%, #8b0000 100%);
+            color: white;
+            padding: 30px 0;
+            text-align: center;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 8px 20px rgba(179, 0, 0, 0.4);
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 5px solid #ffcc00;
+        }
+        
+        .header:before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #ffcc00, #ff9900, #ff6600, #ff9900, #ffcc00);
+        }
+        
+        .header:after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, #ffcc00, #ff9900, #ff6600, #ff9900, #ffcc00);
+        }
+        
+        .header h1 {
+            font-size: 3.2rem;
+            letter-spacing: 8px;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.4);
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #ffcc00, #ff9900, #ffcc00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .header h1:after {
+            content: "";
+            position: absolute;
+            bottom: -8px;
+            left: 10%;
+            width: 80%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #ffcc00, transparent);
+        }
+        
+        .header p {
+            font-size: 1.4rem;
+            opacity: 0.95;
+            margin-top: 8px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+            letter-spacing: 2px;
+        }
+        
+        .tagline {
+            font-size: 1.1rem;
+            color: #ffcc00;
+            font-style: italic;
+            margin-top: 5px;
+            letter-spacing: 1px;
+        }
+        
+        /* 主内容区 */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        /* 填写说明 */
+        .instruction-box {
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            border-left: 5px solid #b30000;
+        }
+        
+        .instruction-text {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #ff3333;
+            text-align: center;
+        }
+        
+        /* 科目输入区 */
+        .subject-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .subject-card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .subject-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+        
+        .subject-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ffe6e6;
+        }
+        
+        .subject-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #b30000;
+        }
+        
+        .subject-max-score {
+            font-weight: bold;
+            color: #666;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .input-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            transition: border-color 0.3s;
+            background-color: white;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            background-size: 16px;
+        }
+        
+        .input-group select:focus {
+            border-color: #b30000;
+            outline: none;
+        }
+        
+        .score-display {
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+        }
+        
+        .score-display .score {
+            color: #b30000;
+        }
+        
+        .detail-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background-color: #f0f0f0;
+            border: none;
+            border-radius: 8px;
+            color: #555;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .detail-btn:hover {
+            background-color: #e0e0e0;
+        }
+        
+        /* 总分和计算按钮 */
+        .total-section {
+            background-color: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            text-align: center;
+        }
+        
+        .calculate-btn {
+            background: linear-gradient(to right, #b30000, #990000, #b30000);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            font-size: 1.3rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 20px 0 30px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 4px 10px rgba(179, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .calculate-btn:before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: 0.5s;
+        }
+        
+        .calculate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(179, 0, 0, 0.4);
+        }
+        
+        .calculate-btn:hover:before {
+            left: 100%;
+        }
+        
+        .total-score {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: #b30000;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .result-message {
+            font-size: 1.4rem;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+        
+        .result-message.pass {
+            background-color: #e6ffe6;
+            color: #006600;
+            border: 2px solid #00cc00;
+        }
+        
+        .result-message.fail {
+            background-color: #ffe6e6;
+            color: #990000;
+            border: 2px solid #ff3333;
+        }
+        
+        /* 模态框样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            overflow-y: auto;
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            width: 90%;
+            max-width: 800px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            animation: modalFadeIn 0.4s;
+        }
+        
+        @keyframes modalFadeIn {
+            from {opacity: 0; transform: translateY(-50px);}
+            to {opacity: 1; transform: translateY(0);}
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            font-size: 2rem;
+            color: #888;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        
+        .close-modal:hover {
+            color: #b30000;
+        }
+        
+        .modal-title {
+            color: #b30000;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ffe6e6;
+        }
+        
+        .modal-body {
+            max-height: 60vh;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .modal-body h3 {
+            color: #333;
+            margin: 20px 0 10px;
+        }
+        
+        .modal-body p {
+            margin-bottom: 15px;
+            line-height: 1.7;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.4rem;
+                letter-spacing: 5px;
+            }
+            
+            .subject-inputs {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal-content {
+                width: 95%;
+                padding: 20px;
+                margin: 10% auto;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 2rem;
+                letter-spacing: 3px;
+            }
+            
+            .header p {
+                font-size: 1.2rem;
+            }
+            
+            .total-score {
+                font-size: 2.8rem;
+            }
+            
+            .calculate-btn {
+                padding: 15px 25px;
+                font-size: 1.1rem;
+            }
+            
+            .instruction-text {
+                font-size: 1.1rem;
+            }
+        }
+        
+        /* 提示信息样式 */
+        .info-text {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+            font-style: italic;
+        }
+        
+        .alert-box {
+            background-color: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+            text-align: center;
+            font-weight: bold;
+            color: #856404;
+        }
+        
+        .footer-note {
+            text-align: center;
+            margin-top: 30px;
+            color: #777;
+            font-size: 0.9rem;
+        }
+        
+        /* 不合格标记 */
+        .invalid {
+            color: #ff3333 !important;
+        }
+        
+        /* 滚动条样式 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #b30000;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #990000;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 - 无logo版本 -->
+        <div class="header">
+            <h1>汇军考</h1>
+            <p>军事科目成绩换算器</p>
+            <div class="tagline">专业军考成绩计算平台</div>
+        </div>
+        
+        <!-- 主内容区 -->
+        <div class="main-content">
+            <!-- 填写说明 -->
+            <div class="instruction-box">
+                <div class="instruction-text">填写说明：括号内为女考生成绩</div>
+            </div>
+            
+            <!-- 科目输入卡片 -->
+            <div class="subject-inputs">
+                <!-- 队列 -->
+                <div class="subject-card">
+                    <div class="subject-header">
+                        <div class="subject-title">一、队列</div>
+                        <div class="subject-max-score">满分: 10分</div>
+                    </div>
+                    <div class="score-display">
+                        得分: <span class="score" id="queue-score">9.0</span> 分
+                    </div>
+                    <p class="info-text">说明：统一按9分计算</p>
+                    <button class="detail-btn" onclick="showDetails('queue')">
+                        <i class="fas fa-info-circle"></i> 查看评分细则和说明
+                    </button>
+                </div>
+                
+                <!-- 轻武器操作 -->
+                <div class="subject-card">
+                    <div class="subject-header">
+                        <div class="subject-title">二、轻武器操作</div>
+                        <div class="subject-max-score">满分: 20分</div>
+                    </div>
+                    <div class="input-group">
+                        <label for="shooting-score">射击环数：</label>
+                        <select id="shooting-score" onchange="calculateShootingScore()">
+                            <option value="">请选择环数</option>
+                            <option value="0">30环以下 (不合格)</option>
+                            <option value="12">30环</option>
+                            <option value="13">31-34环</option>
+                            <option value="14">35环</option>
+                            <option value="15">36-38环</option>
+                            <option value="16">39-41环</option>
+                            <option value="17">42-44环</option>
+                            <option value="18">45环</option>
+                            <option value="19">46-47环</option>
+                            <option value="20">48环以上</option>
+                        </select>
+                    </div>
+                    <div class="score-display">
+                        得分: <span class="score" id="shooting-result">0.0</span> 分
+                    </div>
+                    <button class="detail-btn" onclick="showDetails('shooting')">
+                        <i class="fas fa-info-circle"></i> 查看评分细则和说明
+                    </button>
+                </div>
+                
+                <!-- 战术基础动作 -->
+                <div class="subject-card">
+                    <div class="subject-header">
+                        <div class="subject-title">三、战术基础动作</div>
+                        <div class="subject-max-score">满分: 20分</div>
+                    </div>
+                    <div class="input-group">
+                        <label for="tactical-time">完成时间：</label>
+                        <select id="tactical-time" onchange="calculateTacticalScore()">
+                            <option value="">请选择时间</option>
+                            <option value="20">20〞(30〞) 以内</option>
+                            <option value="19.2">21〞(31〞)</option>
+                            <option value="18.4">22〞(32〞)</option>
+                            <option value="17.6">23〞(33〞)</option>
+                            <option value="16.8">24〞(34〞)</option>
+                            <option value="16">25〞(35〞)</option>
+                            <option value="15.2">26〞(36〞)</option>
+                            <option value="14.4">27〞(37〞)</option>
+                            <option value="13.6">28〞(38〞)</option>
+                            <option value="12.8">29〞(39〞)</option>
+                            <option value="12">30〞(40〞)</option>
+                            <option value="0">超过30〞(40〞) (不合格)</option>
+                        </select>
+                    </div>
+                    <div class="score-display">
+                        得分: <span class="score" id="tactical-result">0.0</span> 分
+                    </div>
+                    <button class="detail-btn" onclick="showDetails('tactical')">
+                        <i class="fas fa-info-circle"></i> 查看评分细则和说明
+                    </button>
+                </div>
+                
+                <!-- 蛇形跑 -->
+                <div class="subject-card">
+                    <div class="subject-header">
+                        <div class="subject-title">四、蛇形跑</div>
+                        <div class="subject-max-score">满分: 10分</div>
+                    </div>
+                    <div class="input-group">
+                        <label for="snake-run-time">完成时间：</label>
+                        <select id="snake-run-time" onchange="calculateSnakeRunScore()">
+                            <option value="">请选择时间</option>
+                            <option value="10">18"1 (20"0) 以内</option>
+                            <option value="9.5">18"7 (20"4)</option>
+                            <option value="9">19"0 (20"9)</option>
+                            <option value="8.5">19"2 (21"1)</option>
+                            <option value="8">19"5 (21"3)</option>
+                            <option value="7.5">19"7 (21"6)</option>
+                            <option value="7">19"9 (21"7)</option>
+                            <option value="6.5">20"1 (21"9)</option>
+                            <option value="6">20"4 (22"2)</option>
+                            <option value="0">超过20"4 (22"2) (不合格)</option>
+                        </select>
+                    </div>
+                    <div class="score-display">
+                        得分: <span class="score" id="snake-run-result">0.0</span> 分
+                    </div>
+                    <button class="detail-btn" onclick="showDetails('snake-run')">
+                        <i class="fas fa-info-circle"></i> 查看评分细则和说明
+                    </button>
+                </div>
+                
+                <!-- 仰卧卷腹 -->
+                <div class="subject-card">
+                    <div class="subject-header">
+                        <div class="subject-title">五、仰卧卷腹</div>
+                        <div class="subject-max-score">满分: 10分</div>
+                    </div>
+                    <div class="input-group">
+                        <label for="situp-count">完成次数：</label>
+                        <select id="situp-count" onchange="calculateSitupScore()">
+                            <option value="">请选择次数</option>
+                            <option value="10">85(65)次及以上</option>
+                            <option value="9.5">74(58)次</option>
+                            <option value="9">65(51)次</option>
+                            <option value="8.5">57(46)次</option>
+                            <option value="8">50(42)次</option>
+                            <option value="7.5">44(38)次</option>
+                            <option value="7">42(34)次</option>
+                            <option value="6.5">36(30)次</option>
+                            <option value="6">34(28)次</option>
+                            <option value="0">34(28)次以下 (不合格)</option>
+                        </select>
+                    </div>
+                    <div class="score-display">
+                        得分: <span class="score" id="situp-result">0.0</span> 分
+                    </div>
+                    <button class="detail-btn" onclick="showDetails('situp')">
+                        <i class="fas fa-info-circle"></i> 查看评分细则和说明
+                    </button>
+                </div>
+                
+                <!-- 3000米 -->
+                <div class="subject-card">
+                    <div class="subject-header">
+                        <div class="subject-title">六、3000米</div>
+                        <div class="subject-max-score">满分: 30分</div>
+                    </div>
+                    <div class="input-group">
+                        <label for="run-time">完成时间：</label>
+                        <select id="run-time" onchange="calculateRunScore()">
+                            <option value="">请选择时间</option>
+                            <option value="30">11′30″(14′00″) 以内</option>
+                            <option value="28.5">11′55″(14′25″)</option>
+                            <option value="27">12′10″(14′40″)</option>
+                            <option value="25.5">12′25″(14′55″)</option>
+                            <option value="24">12′40″(15′10″)</option>
+                            <option value="22.5">12′55″(15′25″)</option>
+                            <option value="21">13′10″(15′40″)</option>
+                            <option value="19.5">13′30″(16′00″)</option>
+                            <option value="18">13′35″(16′05″)</option>
+                            <option value="0">超过13′35″(16′05″) (不合格)</option>
+                        </select>
+                    </div>
+                    <div class="score-display">
+                        得分: <span class="score" id="run-result">0.0</span> 分
+                    </div>
+                    <button class="detail-btn" onclick="showDetails('run')">
+                        <i class="fas fa-info-circle"></i> 查看评分细则和说明
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 总分和计算按钮 -->
+            <div class="total-section">
+                <button class="calculate-btn" onclick="calculateTotalScore()">
+                    <i class="fas fa-calculator"></i> 计算总分
+                </button>
+                
+                <div class="total-score">
+                    <span id="total-score">0.0</span> 分
+                </div>
+                
+                <div id="result-message" class="result-message"></div>
+                
+                <div class="alert-box">
+                    <i class="fas fa-info-circle"></i> 更多军考资讯，请加微信: junkao111
+                </div>
+            </div>
+            
+            <div class="footer-note">
+                <p>注：本换算器依据军考军事科目考核标准制作，仅供参考，最终成绩以官方公布为准。</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 模态框 - 评分细则 -->
+    <div id="detail-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <h2 class="modal-title" id="modal-title"></h2>
+            <div class="modal-body" id="modal-body"></div>
+        </div>
+    </div>
+    
+    <script>
+        // 计算轻武器操作分数
+        function calculateShootingScore() {
+            const selectElement = document.getElementById('shooting-score');
+            const score = selectElement.value ? parseFloat(selectElement.value) : 0;
+            
+            document.getElementById('shooting-result').textContent = score.toFixed(1);
+            if (score === 0 && selectElement.selectedIndex > 0) {
+                document.getElementById('shooting-result').classList.add('invalid');
+            } else {
+                document.getElementById('shooting-result').classList.remove('invalid');
+            }
+        }
+        
+        // 计算战术基础动作分数
+        function calculateTacticalScore() {
+            const selectElement = document.getElementById('tactical-time');
+            const score = selectElement.value ? parseFloat(selectElement.value) : 0;
+            
+            document.getElementById('tactical-result').textContent = score.toFixed(1);
+            if (score === 0 && selectElement.selectedIndex > 0) {
+                document.getElementById('tactical-result').classList.add('invalid');
+            } else {
+                document.getElementById('tactical-result').classList.remove('invalid');
+            }
+        }
+        
+        // 计算蛇形跑分数
+        function calculateSnakeRunScore() {
+            const selectElement = document.getElementById('snake-run-time');
+            const score = selectElement.value ? parseFloat(selectElement.value) : 0;
+            
+            document.getElementById('snake-run-result').textContent = score.toFixed(1);
+            if (score === 0 && selectElement.selectedIndex > 0) {
+                document.getElementById('snake-run-result').classList.add('invalid');
+            } else {
+                document.getElementById('snake-run-result').classList.remove('invalid');
+            }
+        }
+        
+        // 计算仰卧卷腹分数
+        function calculateSitupScore() {
+            const selectElement = document.getElementById('situp-count');
+            const score = selectElement.value ? parseFloat(selectElement.value) : 0;
+            
+            document.getElementById('situp-result').textContent = score.toFixed(1);
+            if (score === 0 && selectElement.selectedIndex > 0) {
+                document.getElementById('situp-result').classList.add('invalid');
+            } else {
+                document.getElementById('situp-result').classList.remove('invalid');
+            }
+        }
+        
+        // 计算3000米分数
+        function calculateRunScore() {
+            const selectElement = document.getElementById('run-time');
+            const score = selectElement.value ? parseFloat(selectElement.value) : 0;
+            
+            document.getElementById('run-result').textContent = score.toFixed(1);
+            if (score === 0 && selectElement.selectedIndex > 0) {
+                document.getElementById('run-result').classList.add('invalid');
+            } else {
+                document.getElementById('run-result').classList.remove('invalid');
+            }
+        }
+        
+        // 计算总分
+        function calculateTotalScore() {
+            // 获取各科目分数
+            const queueScore = 9.0; // 队列固定9分
+            const shootingScore = parseFloat(document.getElementById('shooting-result').textContent) || 0;
+            const tacticalScore = parseFloat(document.getElementById('tactical-result').textContent) || 0;
+            const snakeRunScore = parseFloat(document.getElementById('snake-run-result').textContent) || 0;
+            const situpScore = parseFloat(document.getElementById('situp-result').textContent) || 0;
+            const runScore = parseFloat(document.getElementById('run-result').textContent) || 0;
+            
+            // 计算总分
+            const totalScore = queueScore + shootingScore + tacticalScore + snakeRunScore + situpScore + runScore;
+            
+            // 显示总分
+            document.getElementById('total-score').textContent = totalScore.toFixed(1);
+            
+            // 判断不合格科目数量
+            let failedSubjects = 0;
+            if (shootingScore === 0 && document.getElementById('shooting-score').value) failedSubjects++;
+            if (tacticalScore === 0 && document.getElementById('tactical-time').value) failedSubjects++;
+            if (snakeRunScore === 0 && document.getElementById('snake-run-time').value) failedSubjects++;
+            if (situpScore === 0 && document.getElementById('situp-count').value) failedSubjects++;
+            if (runScore === 0 && document.getElementById('run-time').value) failedSubjects++;
+            
+            // 显示结果信息
+            const resultMessage = document.getElementById('result-message');
+            resultMessage.className = 'result-message';
+            
+            if (totalScore >= 60 && failedSubjects < 3) {
+                resultMessage.textContent = "军事科目成绩合格，可以参加文化科目考试，加油！";
+                resultMessage.classList.add('pass');
+            } else {
+                resultMessage.textContent = "军事科目成绩不合格，暂时不能参加文化科目考试，不要气馁，继续努力！";
+                resultMessage.classList.add('fail');
+            }
+        }
+        
+        // 显示评分细则
+        function showDetails(subject) {
+            const modal = document.getElementById('detail-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalBody = document.getElementById('modal-body');
+            
+            let title = '';
+            let content = '';
+            
+            switch(subject) {
+                case 'queue':
+                    title = '一、队列评分细则和说明';
+                    content = `
+                        <h3>评分细则：</h3>
+                        <p>采用分段方式评定，成绩四舍五入精确到0.1分。</p>
+                        <p>①整体动作精准美观，协调连贯、姿态挺拔，队列素养优秀，8.5-10分;</p>
+                        <p>②整体动作规范，协调连贯、姿态端正，动作要领正确，队列纪律严整，7-8.4分;</p>
+                        <p>③整体动作较规范，队列养成一般，动作要领无明显错情，队列纪律较严整，6-6.9分;</p>
+                        <p>④队列动作不规范，姿态歪斜、节奏混乱、错误频发，队列纪律不严肃，0-5.9分。</p>
+                        
+                        <h3>说明：</h3>
+                        <p>每名考生由不少于3名考官评分，取平均分记为科目成绩。平均分不足6分的，科目成绩记为0分。</p>
+                    `;
+                    break;
+                    
+                case 'shooting':
+                    title = '二、轻武器射击评分细则和说明';
+                    content = `
+                        <h3>评分细则：</h3>
+                        <p>按命中环数对应分值计分。</p>
+                        
+                        <h3>说明：</h3>
+                        <p>1.组考单位统一配备考核用枪、统一校枪，校枪标准应在考核前告知考生。</p>
+                        <p>2.考核当日不得组织考生实弹试枪。</p>
+                        <p>3.若1张靶纸弹孔超过5个，按环数由高到低取5发计算成绩。</p>
+                        <p>4.低于29环(含)的，科目成绩记为0分。</p>
+                    `;
+                    break;
+                    
+                case 'tactical':
+                    title = '三、战术基础动作评分细则和说明';
+                    content = `
+                        <h3>评分细则：</h3>
+                        <p>按完成时间对应分值计分。到达终点时，遗落枪支、手榴弹、防毒面具，计0分;遗落鞋帽、弹匣等，每项扣1分，可重复扣分;出现以下情况的扣1分，每种情况不重复扣分:</p>
+                        <p>①身体或装备触碰铁丝网3次(含)以上;②触碰边线或立柱;③枪口触地。身体全部超出规定区域的终止考核，计0分。</p>
+                        
+                        <h3>说明：</h3>
+                        <p>1.成绩精确到秒，不足1秒按1秒计，如秒表计时为26"01，计27"</p>
+                        <p>2.完成时间男考生超过30”、女考生超过40”的，科目成绩记为0分。</p>
+                    `;
+                    break;
+                    
+                case 'snake-run':
+                    title = '四、蛇形跑评分细则和说明';
+                    content = `
+                        <h3>评分细则：</h3>
+                        <p>按完成时间对应分值计分。出现下列情况之一的、判定为犯规、可在本课日考核结束前，重新组织1次起跑:①抢跑:②撞倒标志杆;③漏绕标志杆。重新起跑仍犯规的，计0分。</p>
+                        
+                        <h3>说明：</h3>
+                        <p>1.成绩精确到0.1秒，不足0.1秒按0.1秒计，如秒表计时为19"11，计19"2。</p>
+                        <p>2.换算得分时采取对应标准"下限取值"方式，如男考生成绩19"3，计8分。</p>
+                        <p>3.完成时间男考生超过20"4、女考生超过22"2的，科目成绩记为0分。</p>
+                    `;
+                    break;
+                    
+                case 'situp':
+                    title = '五、仰卧卷腹评分细则和说明';
+                    content = `
+                        <h3>评分细则：</h3>
+                        <p>按完成动作次数对应分值计分。</p>
+                        
+                        <h3>说明：</h3>
+                        <p>1.出现下列情形，该次动作不计数:①完成动作时肩部移动或屈肘;②双手指尖未同时触及起止线;③上体后仰时肩部未触及垫(地)面;④指尖、双脚、臀部离开垫(地)面。</p>
+                        <p>2.换算得分时采取对应标准"下限取值"方式，如男考生完成64次，计8.5分。</p>
+                        <p>3.完成次数男考生不足34次、女考生不足28次的，科目成绩记为0分。</p>
+                    `;
+                    break;
+                    
+                case 'run':
+                    title = '六、3000米评分细则和说明';
+                    content = `
+                        <h3>评分细则：</h3>
+                        <p>按完成时间对应分值计分。借助任何外力完成、未按规定路线跑进或未完成全程的，计0分。出现抢跑情况时，重新组织1次起跑。</p>
+                        
+                        <h3>说明：</h3>
+                        <p>1.成绩精确到秒，不足1秒按1秒计，如秒表计时为13'15"01，计13'16"。</p>
+                        <p>2.换算得分时采取对应标准"下限取值"方式，如男考生成绩12'26"，计24分。</p>
+                        <p>3.完成时间男考生超过13'35"、女考生超过16'05"的，科目成绩记为0分。</p>
+                        <p>4.考点海拔在1500米以上的，按照《军事体育训练大纲》"高原地区人员基础体能考核标准(24岁以下)"执行。</p>
+                    `;
+                    break;
+            }
+            
+            modalTitle.textContent = title;
+            modalBody.innerHTML = content;
+            modal.style.display = 'block';
+        }
+        
+        // 关闭模态框
+        function closeModal() {
+            document.getElementById('detail-modal').style.display = 'none';
+        }
+        
+        // 点击模态框外部关闭
+        window.onclick = function(event) {
+            const modal = document.getElementById('detail-modal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+        
+        // 页面加载完成后初始化
+        window.onload = function() {
+            // 设置默认值
+            document.getElementById('queue-score').textContent = '9.0';
+        }
+    </script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"f05c6ba029764a72bbf8a7ac686120ea","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"f05c6ba029764a72bbf8a7ac686120ea","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
